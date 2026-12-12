@@ -1,0 +1,171 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="section">
+  <div class="section-head">
+    <div>
+      <span class="eyebrow">AUTHORIZED ADMINISTRATOR</span>
+      <h1>Information dashboard</h1>
+    </div>
+    <form method="post" action="/admin/logout">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <button class="small-btn">Log out</button>
+    </form>
+  </div>
+
+  <div class="two-cols">
+    <div class="panel">
+      <span class="eyebrow">KNOWLEDGE ASSESSMENTS</span>
+      <h2>{{ stats.n }} total attempts</h2>
+      <p>Average correct: {{ stats.avg_pct if stats.avg_pct is not none else 'No data yet' }}{% if stats.avg_pct is not none %}%{% endif %}</p>
+      <p class="hint">Anonymous practice attempts only. These are not real research outcomes until you document a valid evaluation protocol and sample.</p>
+    </div>
+    <div class="panel">
+      <span class="eyebrow">CREATE PARTICIPATING SITE</span>
+      <h2>New boarding-house guide</h2>
+      <form method="post" action="/admin/site/new">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <label>Short public display name
+          <input name="title" minlength="3" maxlength="120" required placeholder="Participating Boarding House A">
+        </label>
+        <button class="btn">Create private draft</button>
+      </form>
+    </div>
+  </div>
+
+  <section id="safe-locations" class="section">
+    <div class="section-head">
+      <div>
+        <span class="eyebrow">AUTHORIZED LOCATION MANAGEMENT</span>
+        <h2>Safety Finder locations</h2>
+      </div>
+    </div>
+    <div class="alert danger">
+      Only enter locations confirmed by an authorized source. Unverified or inactive
+      records are hidden from the public Safety Finder. This prototype is not an
+      emergency dispatch or live evacuation service.
+    </div>
+
+    <div class="panel admin-safe-location">
+      <h3>Add a location</h3>
+      <form method="post" action="/admin/safe-locations">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <label>Location name
+          <input name="name" maxlength="120" required>
+        </label>
+        <label>Address
+          <input name="address" maxlength="250" required>
+        </label>
+        <label>Description
+          <textarea name="description" maxlength="1000" rows="3"></textarea>
+        </label>
+        <label>Incident type
+          <select name="incident_type" required>
+            <option value="">Select an incident</option>
+            <option value="fire">Fire</option>
+            <option value="flood">Flood</option>
+            <option value="chaos">Chaos / public disturbance</option>
+          </select>
+        </label>
+        <div class="two-cols">
+          <label>Latitude
+            <input name="latitude" type="number" min="-90" max="90" step="any" required>
+          </label>
+          <label>Longitude
+            <input name="longitude" type="number" min="-180" max="180" step="any" required>
+          </label>
+        </div>
+        <label>Authorized reviewer (required to verify)
+          <input name="verified_by" maxlength="150">
+        </label>
+        <label class="answer">
+          <input type="checkbox" name="verified" value="yes">
+          Mark verified and show this location in Safety Finder
+        </label>
+        <label class="answer">
+          <input type="checkbox" name="authorized_confirmation" value="yes">
+          I confirm an authorized source reviewed this location for the selected incident
+        </label>
+        <label class="answer">
+          <input type="checkbox" name="is_active" value="yes" checked>
+          Active
+        </label>
+        <button class="btn">Add location</button>
+      </form>
+    </div>
+
+    <h3>Existing locations</h3>
+    {% if safe_locations %}
+      {% for location in safe_locations %}
+        <details class="panel admin-safe-location">
+          <summary>
+            {{ location.name }} — {{ location.incident_type|title }}
+            · {{ 'Verified' if location.verified else 'Unverified' }}
+            · {{ 'Active' if location.is_active else 'Inactive' }}
+          </summary>
+          <form method="post" action="/admin/safe-locations/{{ location.id }}">
+            <input type="hidden" name="csrf" value="{{ csrf }}">
+            <label>Location name
+              <input name="name" maxlength="120" value="{{ location.name }}" required>
+            </label>
+            <label>Address
+              <input name="address" maxlength="250" value="{{ location.address }}" required>
+            </label>
+            <label>Description
+              <textarea name="description" maxlength="1000" rows="3">{{ location.description }}</textarea>
+            </label>
+            <label>Incident type
+              <select name="incident_type" required>
+                <option value="fire" {% if location.incident_type == 'fire' %}selected{% endif %}>Fire</option>
+                <option value="flood" {% if location.incident_type == 'flood' %}selected{% endif %}>Flood</option>
+                <option value="chaos" {% if location.incident_type == 'chaos' %}selected{% endif %}>Chaos / public disturbance</option>
+              </select>
+            </label>
+            <div class="two-cols">
+              <label>Latitude
+                <input name="latitude" type="number" min="-90" max="90" step="any" value="{{ location.latitude }}" required>
+              </label>
+              <label>Longitude
+                <input name="longitude" type="number" min="-180" max="180" step="any" value="{{ location.longitude }}" required>
+              </label>
+            </div>
+            <label>Authorized reviewer (required to verify)
+              <input name="verified_by" maxlength="150" value="{{ location.verified_by }}">
+            </label>
+            <label class="answer">
+              <input type="checkbox" name="verified" value="yes" {% if location.verified %}checked{% endif %}>
+              Verified and shown in Safety Finder
+            </label>
+            <label class="answer">
+              <input type="checkbox" name="authorized_confirmation" value="yes">
+              I confirm an authorized source reviewed this location for the selected incident
+            </label>
+            <label class="answer">
+              <input type="checkbox" name="is_active" value="yes" {% if location.is_active %}checked{% endif %}>
+              Active
+            </label>
+            <button class="small-btn">Save location</button>
+          </form>
+        </details>
+      {% endfor %}
+    {% else %}
+      <div class="empty">No safe locations have been entered. The public Safety Finder will not return any locations until authorized records are added and verified.</div>
+    {% endif %}
+  </section>
+
+  <h2>Boarding-house sites</h2>
+  {% if sites %}
+    <div class="cards">
+      {% for s in sites %}
+        <a class="card" href="/admin/site/{{ s.id }}">
+          <span class="tag {{ 'ok' if s.verified else 'warn' }}">{{ 'Verified' if s.verified else 'Draft / unverified' }}</span>
+          <h3>{{ s.title }}</h3>
+          <p>Public link: /b/{{ s.code }} · Version {{ s.version }}</p>
+          <span class="link">Edit and verify →</span>
+        </a>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty">No site records yet. Create one to start with an unpublished draft.</div>
+  {% endif %}
+</section>
+{% endblock %}
