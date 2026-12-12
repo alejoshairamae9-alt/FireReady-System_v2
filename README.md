@@ -1,6 +1,12 @@
 # FireReady — ITE 18 Student Research Prototype
 
-FireReady is a **working local web application prototype** for sharing **building-specific fire-emergency information only after it has been reviewed by an authorized building representative** and for offering an anonymous general knowledge check. It was prepared for ITE 18 — Applications Development and Emerging Technologies.
+FireReady is a **working local web application prototype** for sharing **building-specific fire-emergency information only after it has been reviewed by an authorized building representative** and for offering an anonymous general knowledge check. It was prepared for ITE 
+## 🌐 LIVE WEBSITE
+
+**[CLICK HERE TO VISIT FIRE­READY WEBSITE](https://fireready-class-demo.onrender.com/)**
+
+
+18 — Applications Development and Emerging Technologies.
 
 **Safety note:** FireReady is **not** a fire alarm, live emergency-response service, certified evacuation or routing tool, or substitute for on-site instructions or Bureau of Fire Protection (BFP) requirements. It does not ship with real or approved boarding-house records. Do not publish invented evacuation directions, assembly points, emergency contacts, or building maps.
 
